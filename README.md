@@ -22,8 +22,8 @@ reads the node and writes only its local dataset. It does not configure Core.
 ## Set up your node connection
 
 ```bash
-git clone https://github.com/dtaparelli/exact-supply.git
-cd exact-supply
+git clone https://github.com/dtaparelli/bitcoin-exact-supply.git
+cd bitcoin-exact-supply
 cp .env.example .env
 ```
 
