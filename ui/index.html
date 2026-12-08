@@ -39,20 +39,23 @@ input[type=range]{width:100%;accent-color:var(--lime);margin:24px 0 5px;cursor:p
 .segment:hover{filter:brightness(1.13)}
 .segment:focus-visible{outline-offset:-4px;z-index:1}
 .segment[aria-expanded=true]{box-shadow:inset 0 -4px 0 rgba(255,255,255,.75)}
-#legend{display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:12px;width:min(100%,460px);margin-top:30px;font-size:clamp(14px,2vw,17px)}
-.category-toggle{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:baseline;text-align:left;border:0;padding:5px 0;color:var(--muted)}
-.category-toggle:hover,.category-toggle[aria-expanded=true]{color:var(--text)}
+#legend{--row-inset:12px;display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:12px;width:min(100%,500px);margin:26px auto 0;font-size:clamp(14px,2vw,17px)}
+.category-toggle{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:baseline;text-align:left;border:0;padding:9px var(--row-inset);margin-top:6px;background:var(--panel);color:var(--muted)}
+.category-toggle:hover,.category-toggle[aria-expanded=true]{background:#232922;color:var(--text)}
+.category-toggle[aria-expanded=true]{border-radius:7px 7px 0 0}
 .category-name{display:flex;align-items:baseline;gap:8px}
 .category-name::before{content:'';flex:none;border-block:5px solid transparent;border-left:8px solid currentColor}
 .category-toggle[aria-expanded=true] .category-name::before{transform:rotate(90deg)}
 .swatch{width:11px;height:11px;flex:none;background:var(--swatch);border-radius:2px}
 .category-toggle strong,.ceiling{text-align:right;color:var(--text);font-weight:580}
-.ceiling{grid-column:2;border-top:1px solid var(--muted);margin-top:7px;padding:7px 4px 0;font-weight:680}
-.category-toggle strong{padding-right:4px}
-.category-detail{grid-column:1/-1;margin:0 0 8px 27px;font-size:13px}
-.category-detail > details{border-bottom:1px solid var(--line);padding:6px 0}
+.ceiling{grid-column:2;border-top:1px solid var(--muted);margin-top:10px;padding:7px var(--row-inset) 0 0;font-weight:680}
+.category-detail{grid-column:1/-1;padding:0 0 10px 12px;border-radius:0 0 7px 7px;background:#232922;font-size:13px}
+.category-detail > p{margin:0;padding:6px var(--row-inset) 6px 0}
+.category-detail details{margin:6px 0 0;background:var(--panel);border-radius:6px 0 0 6px}
+.category-detail details > p,.category-detail details > .events{margin-inline:8px var(--row-inset)}
 .category-detail summary{cursor:pointer}
-.child-summary{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:baseline;gap:8px;padding-right:4px}
+.child-summary{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:baseline;gap:8px;padding-right:var(--row-inset)}
+summary.child-summary{padding-block:6px;padding-left:8px}
 .child-summary::-webkit-details-marker{display:none}
 .child-name::before{content:'▸';display:inline-block;margin-right:6px}
 details[open] > .child-summary .child-name::before{transform:rotate(90deg)}
@@ -62,7 +65,7 @@ details[open] > .child-summary .child-name::before{transform:rotate(90deg)}
 .events table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}.events th,.events td{padding:7px 3px;text-align:right;border-bottom:1px solid var(--line)}.events th:first-child,.events td:first-child{text-align:left}.block-link{padding:2px 0;border:0;color:var(--lime);text-decoration:underline}.event-pages{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.events button:disabled{opacity:.4;cursor:default}.events h3{font-size:15px}.events select{font:inherit;background:var(--panel);color:var(--text);margin-left:6px}.event-list{padding-left:18px}.event-list li{margin-bottom:14px}
 .events details{margin-top:14px}.events summary{cursor:pointer;color:var(--lime)}.events details table{margin-top:8px}
 .issuance-current{margin:12px 0 0;font-size:inherit}
-.events .issuance-table :is(th,td):last-child{padding-right:4px}
+.events .issuance-table :is(th,td):last-child{padding-right:var(--row-inset)}
 
 </style>
 </head>
@@ -91,28 +94,28 @@ details[open] > .child-summary .child-name::before{transform:rotate(90deg)}
 const categories = [
   {
     label: 'Unspendable', color: '#9b899f',
-    description: 'Value made permanently unavailable by the recorded events and script rules below.',
+    description: 'These coins count toward total supply, even though they can never be spent.',
     children: [
-      {key: 'genesisSats', label: 'Genesis coinbase', description: 'The 50 BTC genesis reward never entered the UTXO set.'},
-      {key: 'coreExcludedScriptsSats', label: 'OP_RETURN', qualifier: 'includes oversized scripts', description: 'OP_RETURN and oversized scripts share one total. Core excludes an output if its script begins with OP_RETURN or exceeds 10,000 bytes.'},
-      {key: 'bip30OverwrittenSats', label: 'BIP30 overwrites', description: 'Duplicate coinbase transactions overwrote these earlier outputs.'},
-      {key: 'provenImpossibleUtxoSats', label: 'Other proven unspendable UTXOs', description: 'The scanner currently recognizes outputs still in the UTXO set whose entire script is OP_FALSE.'}
+      {key: 'genesisSats', label: 'Genesis block reward', description: 'Satoshi Nakamoto mined Bitcoin’s first block, but Bitcoin’s original software left its 50 BTC reward out of the set of coins that can be spent.'},
+      {key: 'coreExcludedScriptsSats', label: 'OP_RETURN', description: 'Includes oversized scripts. Coins are permanently unspendable if their locking script starts with OP_RETURN or exceeds 10,000 bytes.'},
+      {key: 'bip30OverwrittenSats', label: 'Duplicate mining rewards', description: 'Two early Bitcoin blocks contained mining reward transactions identical to earlier ones. The duplicates replaced the original rewards, so the earlier coins could no longer be spent. BIP30 introduced a rule to prevent this from happening again.'},
+      {key: 'provenImpossibleUtxoSats', label: 'OP_FALSE outputs', description: 'These coins are permanently unspendable because their locking script consists solely of OP_FALSE, which always fails Bitcoin’s spending rules.'}
     ]
   },
   {
     key: 'utxoNotProvenImpossibleSats', label: 'Potentially spendable', color: '#ff881c',
-    description: 'Value in the UTXO set after deducting outputs the scanner proves unspendable. This includes immature, timelocked and lost-key outputs.'
+    description: 'Coins that may be spent if the conditions are met. Includes still maturing or locked until a later block or time.'
   },
   {
-    key: 'futureScheduledSubsidySats', label: 'Future scheduled issuance', color: '#849b96',
-    description: 'The halving schedule determines how much new BTC miners can claim after the selected block. Miners can claim less.'
+    key: 'futureScheduledSubsidySats', label: 'Future issuance', color: '#849b96',
+    description: 'This is the maximum amount of new BTC miners can claim after the selected block under the halving schedule.'
   },
   {
     label: 'Never issued', color: '#7c8ba3',
     description: 'Past reward shortfalls and subsidy rounding account for this part of the 21 million BTC reference.',
     children: [
-      {key: 'pastUnclaimedRewardsSats', label: 'Unclaimed rewards', description: 'The amount by which coinbase payouts fell short of the permitted subsidy plus fees. Underclaimed fees can include value that existed before the block.'},
-      {key: 'subsidyRoundingGapSats', label: 'Rounding gap', description: 'Integer-satoshi halvings leave 0.02310000 BTC between the subsidy ceiling and 21 million BTC.'}
+      {key: 'pastUnclaimedRewardsSats', label: 'Unclaimed mining rewards and fees', description: 'Miners can claim newly issued BTC and transaction fees. This total is the difference between what miners could have claimed and what they actually claimed. It can include fees paid with coins that already existed.'},
+      {key: 'subsidyRoundingGapSats', label: 'Halving rounding gap', description: 'The amount of new BTC per block is rounded down to whole satoshis at each halving. Over the full schedule, that leaves 0.02310000 BTC below 21 million.'}
     ]
   }
 ];
@@ -164,7 +167,7 @@ function renderIssuance(panel) {
     return;
   }
   const currentRow = amountRow(element('div', ''),
-    element('strong', 'Remaining in the current era'), current.remainingSats);
+    element('strong', 'Until the next halving'), current.remainingSats);
   currentRow.classList.add('issuance-current');
   const description = element('p', current.blocks.toLocaleString('en-US') +
     ' blocks remaining. This era ends at block ' + current.last.toLocaleString('en-US') + '.');
@@ -173,13 +176,13 @@ function renderIssuance(panel) {
   if (!later.length) return;
   const laterSum = later.reduce((sum, era) => sum + BigInt(era.remainingSats), 0n);
   const details = document.createElement('details');
-  const name = element('span', 'Later halving eras');
+  const name = element('span', 'After the next halving');
   name.className = 'child-name';
   details.append(amountRow(element('summary', ''), name, laterSum));
   const table = document.createElement('table');
   table.className = 'issuance-table';
   const header = table.createTHead().insertRow();
-  for (const title of ['First block', unit + ' per block', 'Era total (' + unit + ')']) {
+  for (const title of ['First block', 'New BTC per block', 'Era total (' + unit + ')']) {
     header.append(element('th', title));
   }
   const body = table.createTBody();
@@ -193,14 +196,31 @@ function renderIssuance(panel) {
   panel.append(details);
 }
 
+function renderUnspendableOutputs(panel) {
+  const outputs = meta.events.unspendableOutputs.filter(output => output.height <= snapshot.height);
+  const list = element('ul', '');
+  list.className = 'event-list';
+  for (const output of outputs) {
+    const item = element('li', 'Created at block ');
+    item.append(blockLink(output.height), ' · Output index ' + output.vout + ' · ', btc(output.sats), ' ' + unit);
+    const txid = element('div', 'Transaction ID ' + output.txid);
+    txid.className = 'hash';
+    item.append(txid);
+    list.append(item);
+  }
+  if (outputs.length) panel.append(list,
+    element('p', 'The output index is its position in the transaction, counting from zero.'));
+}
+
 function renderEvents(category, panel) {
   panel.replaceChildren();
   if (category.key === 'futureScheduledSubsidySats') return renderIssuance(panel);
+  if (category.key === 'provenImpossibleUtxoSats') return renderUnspendableOutputs(panel);
   const rewards = category.key === 'pastUnclaimedRewardsSats';
   if (!rewards && category.key !== 'bip30OverwrittenSats') return;
   const entries = (rewards ? meta.events.rewards : meta.events.overwrites)
     .filter(event => event.height <= snapshot.height);
-  const heading = rewards ? 'Underclaimed blocks' : 'Overwrite events';
+  const heading = rewards ? 'Blocks with unclaimed rewards' : 'Overwrite events';
   panel.append(element('h3', heading + ' · ' + entries.length.toLocaleString('en-US')));
   if (!entries.length) {
     panel.append(element('p', 'None recorded through this block.'));
@@ -212,7 +232,7 @@ function renderEvents(category, panel) {
     for (const event of entries) {
       const item = document.createElement('li');
       item.append(btc(event.sats), ' ' + unit + ' overwritten at block ', blockLink(event.height),
-        '. Original coinbase at block ', blockLink(event.original), '.');
+        '. Original reward at block ', blockLink(event.original), '.');
       const outpoint = element('div', event.txid + ':' + event.vout);
       outpoint.className = 'hash';
       item.append(outpoint);
@@ -231,7 +251,7 @@ function renderEvents(category, panel) {
   if (rewardOrder === 'largest') entries.sort((a,b) => Number(b.sats) - Number(a.sats) || b.height - a.height);
   const table = document.createElement('table');
   const header = table.createTHead().insertRow();
-  for (const title of ['Block', 'Shortfall (' + unit + ')', 'Total through block (' + unit + ')']) {
+  for (const title of ['Block', 'Unclaimed in this block (' + unit + ')', 'Total unclaimed through this block (' + unit + ')']) {
     header.append(element('th', title));
   }
   const body = table.createTBody();
@@ -358,5 +378,5 @@ function render() {
 }
 async function load(height){const token=++request;try{const response=await fetch('/api/snapshot?height='+height);const data=await response.json();if(!response.ok)throw Error(data.error);if(token!==request)return;snapshot=data;render();$('status').textContent=''}catch(e){if(token===request)$('status').textContent=e.message}}
 $('height-form').onsubmit=e=>{e.preventDefault();clearTimeout(timer);load(Number($('height').value))};$('timeline').oninput=e=>{const height=Number(e.target.value);$('height').value=height;clearTimeout(timer);timer=setTimeout(()=>load(height),90)};
-(async()=>{try{const response=await fetch('/api/meta');if(!response.ok)throw Error('Could not read database metadata');meta=await response.json();if(meta.end===null)throw Error('Database contains no imported blocks');$('height').min=$('timeline').min=meta.start;$('height').max=$('timeline').max=meta.end;$('range-end').textContent='Snapshot end / '+meta.end.toLocaleString('en-US');await load(meta.end)}catch(e){$('status').textContent=e.message+' · Start with: node scripts/preview-ui.js';}})();
+(async()=>{try{const response=await fetch('/api/meta');if(!response.ok)throw Error('Could not read database metadata');meta=await response.json();if(meta.end===null)throw Error('Database contains no imported blocks');$('height').min=$('timeline').min=meta.start;$('height').max=$('timeline').max=meta.end;$('range-end').textContent='Latest block / '+meta.end.toLocaleString('en-US');await load(meta.end)}catch(e){$('status').textContent=e.message+' · Start with: node scripts/preview-ui.js';}})();
 </script></body></html>

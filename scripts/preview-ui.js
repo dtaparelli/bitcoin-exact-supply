@@ -7,8 +7,7 @@ import { openHistory } from '../src/history-audit.js';
 const path = resolve(process.argv[2] || 'data/full-history.sqlite');
 const store = openHistory(path);
 const html = readFileSync(new URL('../ui/index.html', import.meta.url));
-// The full history stores running totals. Read only positive changes into the
-// browser's event list once per page load, independently of the block slider.
+// Load event and output details once per page load. The block slider filters by height.
 function readEvents(end) {
   const rewards = store.db.prepare(`
     SELECT h.height, CAST(h.unclaimed_sats - p.unclaimed_sats AS TEXT) AS sats,
@@ -24,7 +23,14 @@ function readEvents(end) {
     FROM educational_events e, json_each(e.detail_json, '$.bip30Overwrites') o
     WHERE e.height <= ? ORDER BY e.height DESC
   `).all(end);
-  return { rewards, overwrites };
+  const unspendableOutputs = store.db.prepare(`
+    SELECT creation_height AS height, lower(hex(txid)) AS txid, vout,
+           CAST(value_sats AS TEXT) AS sats
+    FROM active_outputs
+    WHERE category = 'proven-impossible-utxo' AND creation_height <= ?
+    ORDER BY creation_height DESC, txid, vout
+  `).all(end);
+  return { rewards, overwrites, unspendableOutputs };
 }
 
 const server = createServer((req, res) => {
