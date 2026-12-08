@@ -228,12 +228,27 @@ function summarizeClassifications(classifications) {
   }]));
 }
 
+const HALVING_INTERVAL = 210_000;
+const SUBSIDIES = Array.from({ length: 33 }, (_, era) => 5_000_000_000n >> BigInt(era));
+
+export function remainingSubsidyEras(height) {
+  const selected = parseBlockHeight(height);
+  const currentEra = Math.floor(selected / HALVING_INTERVAL);
+  return SUBSIDIES.slice(currentEra).map((subsidy, index) => {
+    const start = (currentEra + index) * HALVING_INTERVAL;
+    const last = start + HALVING_INTERVAL - 1;
+    const blocks = last - Math.max(selected, start - 1);
+    return { start, last, blocks, subsidySats: subsidy.toString(),
+      remainingSats: (subsidy * BigInt(blocks)).toString() };
+  });
+}
+
 export function scheduledSupplySats(height) {
   parseBlockHeight(height);
   let total = 0n;
-  for (let era = 0; era < 33; era += 1) {
-    const blocks = Math.min(210_000, Math.max(0, Number(height) + 1 - era * 210_000));
-    total += BigInt(blocks) * (5_000_000_000n >> BigInt(era));
+  for (let era = 0; era < SUBSIDIES.length; era += 1) {
+    const blocks = Math.min(HALVING_INTERVAL, Math.max(0, Number(height) + 1 - era * HALVING_INTERVAL));
+    total += BigInt(blocks) * SUBSIDIES[era];
   }
   return total;
 }

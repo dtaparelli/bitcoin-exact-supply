@@ -265,6 +265,21 @@ height continuity, checkpoint identity, monetary identities, category deltas,
 active impossible value and selected event identities. Parent links are checked
 during ingestion; the lean file does not retain each original parent-hash field.
 
+## Supply UI prototype
+
+Run `node scripts/preview-ui.js` and open <http://127.0.0.1:4173>.
+The single-page interface in `ui/index.html` reads `data/full-history.sqlite`
+through a local, read-only server. Pass another lean database as the first
+argument if needed. A complete range starting at genesis is required for the bar.
+Select a bar segment or its legend label to see the amount at the selected
+block in BTC. The four groups are Unspendable coins, Spendable
+coins, Future scheduled issuance, and Non-existing coins. Expand the breakdown rows
+for BIP30 overwrite records and unclaimed reward history. Future scheduled issuance
+shows the remaining subsidy by halving era. Small segments are widened for selection. You can also select any category by its label.
+It uses the existing snapshot accounting, with integer satoshis for displayed
+values; only chart widths and percentages use floating point. No external assets
+or network services are needed. Stop the server with Ctrl-C.
+
 ## Repository layout
 
 - `src/`: reader, RPC bridge, resumable scanner, and storage/accounting modules.
