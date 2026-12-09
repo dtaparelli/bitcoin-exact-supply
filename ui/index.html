@@ -112,9 +112,9 @@ const categories = [
   },
   {
     label: 'Never issued', color: '#7c8ba3',
-    description: 'Past reward shortfalls and subsidy rounding account for this part of the 21 million BTC reference.',
+    description: 'The gap between 21 million BTC and what has entered supply or could still be issued. It comes from mining payout shortfalls and halving rounding.',
     children: [
-      {key: 'pastUnclaimedRewardsSats', label: 'Unclaimed mining rewards and fees', description: 'Miners can claim newly issued BTC and transaction fees. This total is the difference between what miners could have claimed and what they actually claimed. It can include fees paid with coins that already existed.'},
+      {key: 'pastUnclaimedRewardsSats', label: 'Unclaimed mining rewards', description: 'When miners claim less than their block allows, supply ends up below its scheduled level by the amount of the shortfall, so those are coins that never existed and never will.'},
       {key: 'subsidyRoundingGapSats', label: 'Halving rounding gap', description: 'The amount of new BTC per block is rounded down to whole satoshis at each halving. Over the full schedule, that leaves 0.02310000 BTC below 21 million.'}
     ]
   }

@@ -265,20 +265,34 @@ height continuity, checkpoint identity, monetary identities, category deltas,
 active impossible value and selected event identities. Parent links are checked
 during ingestion; the lean file does not retain each original parent-hash field.
 
-## Supply UI prototype
+## Supply UI
 
 Run `node scripts/preview-ui.js` and open <http://127.0.0.1:4173>.
 The single-page interface in `ui/index.html` reads `data/full-history.sqlite`
 through a local, read-only server. Pass another lean database as the first
-argument if needed. A complete range starting at genesis is required for the bar.
-Select a bar segment or its legend label to see the amount at the selected
-block in BTC. The four groups are Unspendable coins, Spendable
-coins, Future scheduled issuance, and Non-existing coins. Expand the breakdown rows
-for BIP30 overwrite records and unclaimed reward history. Future scheduled issuance
-shows the remaining subsidy by halving era. Small segments are widened for selection. You can also select any category by its label.
-It uses the existing snapshot accounting, with integer satoshis for displayed
-values; only chart widths and percentages use floating point. No external assets
-or network services are needed. Stop the server with Ctrl-C.
+argument if needed. The database must contain a contiguous range from genesis.
+No external assets or network services are needed. Stop the server with Ctrl-C.
+
+Use the slider or enter a block height and select **Go** to view a historical
+snapshot. **Total Supply** is the sum of **Unspendable** and **Potentially
+spendable** at the selected block. The bar and legend show how four categories
+add up to the 21 million BTC reference:
+
+- **Unspendable** includes the genesis block reward, `OP_RETURN` and oversized
+  scripts, duplicate mining rewards (BIP30), and `OP_FALSE` outputs.
+- **Potentially spendable** includes coins that may be spent if their spending
+  conditions are met.
+- **Future issuance** shows the maximum new BTC miners can claim after the
+  selected block, with a breakdown by halving era.
+- **Never issued** shows the gap due to past mining payout shortfalls and
+  rounding at halvings. Its breakdown is **Unclaimed mining rewards** and
+  **Halving rounding gap**.
+
+Select a bar segment or its legend row to expand the same category. One category
+opens at a time. Changing the block updates the totals and breakdowns, including
+the BIP30 records, tracked `OP_FALSE` outputs, and unclaimed mining reward
+history available at that height. Amounts are calculated in integer satoshis and
+displayed in BTC. Small bar segments are widened to make them easier to select.
 
 ## Repository layout
 
