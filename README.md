@@ -273,7 +273,7 @@ through a local, read-only server. Pass another lean database as the first
 argument if needed. The database must contain a contiguous range from genesis.
 No external assets or network services are needed. Stop the server with Ctrl-C.
 
-Use the slider or enter a block height and select **Go** to view a historical
+Use the slider or enter a block height and select the magnifying glass to view a historical
 snapshot. **Total Supply** is the sum of **Unspendable** and **Potentially
 spendable** at the selected block. The bar and legend show how four categories
 add up to the 21 million BTC reference:
