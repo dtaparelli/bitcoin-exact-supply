@@ -1,3 +1,10 @@
+export function sshTarget(options = {}) {
+  const target = options.target ?? process.env.BTC_SSH_TARGET;
+  if (!target) throw new Error("Set BTC_SSH_TARGET to your Bitcoin node's SSH host alias or user@host");
+  if (!/^[A-Za-z0-9_.@:-]+$/.test(target) || target.startsWith("-")) throw new Error("Unsafe SSH target");
+  return target;
+}
+
 // Connection settings contain paths and account names, never RPC credentials.
 export function rpcConfig(options = {}) {
   const user = options.remoteUser ?? process.env.BTC_REMOTE_USER ?? "bitcoin";

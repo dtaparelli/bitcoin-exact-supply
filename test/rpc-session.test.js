@@ -17,7 +17,7 @@ test('bridge parameter types and read-only method whitelist', () => {
   assert.throws(() => rpcParameters(['getblockhash', 'no']), /numeric/);
 });
 test('coalesced bridge batches match out-of-order IDs and preserve exact values', async () => {
-  const c = child(); const session = await openRpcSession({ child: c });
+  const c = child(); const session = await openRpcSession({ target: "test-node", child: c });
   try {
     c.stdin.once('data', chunk => {
       const requests = JSON.parse(chunk);
@@ -30,7 +30,7 @@ test('coalesced bridge batches match out-of-order IDs and preserve exact values'
 });
 test('malformed IDs fail all pending calls; timeouts also close the session', async () => {
   for (const timeout of [false, true]) {
-    const c = child(); const session = await openRpcSession({ child: c, timeoutMs: 10 });
+    const c = child(); const session = await openRpcSession({ target: "test-node", child: c, timeoutMs: 10 });
     try {
       if (!timeout) c.stdin.once('data', () => c.stdout.write('{"rpcBytes":1,"responses":[{"id":99,"result":0}]}\n'));
       await assert.rejects(session.runner(['getblockcount']), timeout ? /timed out/ : /response IDs/);
@@ -39,7 +39,7 @@ test('malformed IDs fail all pending calls; timeouts also close the session', as
   }
 });
 test('RPC startup errors remain retryable without killing bridge', async () => {
-  const c = child(); const session = await openRpcSession({ child: c });
+  const c = child(); const session = await openRpcSession({ target: "test-node", child: c });
   try {
     c.stdin.on('data', chunk => {
       const [{ id }] = JSON.parse(chunk);
@@ -72,7 +72,7 @@ print('ok')
 
 test('bridge disconnections are recoverable, protocol errors are not, and abort closes pending calls',async()=>{
   for(const mode of ['disconnect','pipe','protocol','abort']){
-    const c=child();const controller=new AbortController();const session=await openRpcSession({child:c,signal:controller.signal});
+    const c=child();const controller=new AbortController();const session=await openRpcSession({target:"test-node",child:c,signal:controller.signal});
     try{
       c.stdin.once('data',()=>{
         if(mode==='disconnect')c.emit('close',255);

@@ -2,17 +2,20 @@
   "name": "bitcoin-exact-supply",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=25"
+    "node": ">=24"
   },
   "scripts": {
     "start": "node src/cli.js",
     "test": "node --test test/*.test.js",
     "test:live": "node scripts/validate-indexed-supply.js",
-    "scan": "node src/scan-cli.js",
+    "scan": "node --env-file-if-exists=.env src/scan-cli.js",
     "audit": "node scripts/audit-store.js",
     "history": "node scripts/query-history.js",
-    "audit:history": "node scripts/audit-history.js"
+    "audit:history": "node scripts/audit-history.js",
+    "ui": "node ui/server.js",
+    "ui:demo": "node ui/server.js --demo"
   }
 }

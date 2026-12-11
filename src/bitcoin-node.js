@@ -1,8 +1,7 @@
 import { ConnectionError } from "./connection-error.js";
 import { spawn } from "node:child_process";
+import { sshTarget } from "./node-config.js";
 
-const DEFAULT_SSH_TARGET = "your-node";
-const SAFE_TARGET = /^[A-Za-z0-9_.@:-]+$/;
 const SAFE_COMMAND = /^[A-Za-z0-9_./-]+$/;
 const SATOSHIS_PER_BTC = 100_000_000n;
 
@@ -141,10 +140,9 @@ export function classifyOutput(transaction, output, context = {}) {
  * SSH credentials stay with SSH; they are never passed to this application.
  */
 export function runBitcoinCli(args, options = {}) {
-  const target = options.target ?? process.env.BTC_SSH_TARGET ?? DEFAULT_SSH_TARGET;
+  const target = sshTarget(options);
   const bitcoinCli = options.bitcoinCli ?? process.env.BTC_CLI ?? "bitcoin-cli";
 
-  requireSafe(target, SAFE_TARGET, "SSH target");
   requireSafe(bitcoinCli, SAFE_COMMAND, "bitcoin-cli command");
 
   for (const arg of args) {

@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { parseBitcoinJson } from "./bitcoin-node.js";
-import { rpcConfig } from "./node-config.js";
+import { rpcConfig, sshTarget } from "./node-config.js";
 
 const ALLOWED = new Set(["getblockhash", "getblock", "getblockstats", "gettxoutsetinfo",
   "getblockchaininfo", "getindexinfo", "getnetworkinfo", "getblockcount", "getblockheader"]);
@@ -31,8 +31,7 @@ export function rpcParameters(args) {
 /** One SSH process, one persistent localhost HTTP connection, coalesced batches. */
 export async function openRpcSession(options = {}) {
   options.signal?.throwIfAborted();
-  const target = options.target ?? process.env.BTC_SSH_TARGET ?? "your-node";
-  if (!/^[A-Za-z0-9_.@:-]+$/.test(target) || target.startsWith("-")) throw new Error("Unsafe SSH target");
+  const target = sshTarget(options);
   const { user, cookie, port } = rpcConfig(options);
   const source = `BRIDGE_COOKIE_PATH = ${JSON.stringify(cookie)}\nBRIDGE_RPC_PORT = ${port}\n` + readFileSync(new URL("./rpc-bridge.py", import.meta.url), "utf8");
   const bootstrap = `import base64;exec(base64.b64decode("${Buffer.from(source).toString("base64")}"))`;

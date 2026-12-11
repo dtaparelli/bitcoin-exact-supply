@@ -5,14 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { runBitcoinCli } from "./bitcoin-node.js";
+import { sshTarget } from "./node-config.js";
 
 const exec = promisify(execFile);
 
 /** One authenticated SSH connection shared by the pilot's bitcoin-cli calls. */
 export async function openSshSession(options = {}) {
   options.signal?.throwIfAborted();
-  const target = options.target ?? process.env.BTC_SSH_TARGET ?? "your-node";
-  if (!/^[A-Za-z0-9_.@:-]+$/.test(target) || target.startsWith("-")) throw new Error("Unsafe SSH target");
+  const target = sshTarget(options);
   const directory = mkdtempSync(join(tmpdir(), "exact-supply-"));
   const controlPath = join(directory, "socket");
   try {

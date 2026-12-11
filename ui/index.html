@@ -97,7 +97,7 @@ details[open] > .child-summary .child-name::before{transform:rotate(90deg)}
   <div class="history-top">
     <form id="height-form" class="height-control"><label for="height">Block</label><input id="height" type="number" min="0" step="1" required><button type="submit" class="height-submit" aria-label="View block" title="View block"></button></form>
     <div id="date"></div>
-    <div class="snapshot-label">Live updates soon</div>
+    <div id="demo-label" class="snapshot-label" hidden>Synthetic demo data</div>
   </div>
   <input id="timeline" type="range" min="0" value="0" aria-label="Historical block height">
   <div class="axis"><span>Genesis / 0</span><span id="range-end"></span></div>
@@ -444,5 +444,5 @@ function render() {
 }
 async function load(height){const token=++request;try{const response=await fetch('/api/snapshot?height='+height);const data=await response.json();if(!response.ok)throw Error(data.error);if(token!==request)return;snapshot=data;render();$('status').textContent=''}catch(e){if(token===request)$('status').textContent=e.message}}
 $('height-form').onsubmit=e=>{e.preventDefault();clearTimeout(timer);load(Number($('height').value))};$('timeline').oninput=e=>{const height=Number(e.target.value);$('height').value=height;clearTimeout(timer);timer=setTimeout(()=>load(height),90)};
-(async()=>{try{const response=await fetch('/api/meta');if(!response.ok)throw Error('Could not read database metadata');meta=await response.json();if(meta.end===null)throw Error('Database contains no imported blocks');$('height').min=$('timeline').min=meta.start;$('height').max=$('timeline').max=meta.end;$('range-end').textContent='Latest block / '+meta.end.toLocaleString('en-US');await load(meta.end)}catch(e){$('status').textContent=e.message+' · Start with: node scripts/preview-ui.js';}})();
+(async()=>{try{const response=await fetch('/api/meta');if(!response.ok)throw Error('Could not read database metadata');meta=await response.json();$('demo-label').hidden=!meta.demo;if(meta.end===null)throw Error('Database contains no imported blocks');$('height').min=$('timeline').min=meta.start;$('height').max=$('timeline').max=meta.end;$('range-end').textContent='Latest block / '+meta.end.toLocaleString('en-US');await load(meta.end)}catch(e){$('status').textContent=e.message+' · Start with: npm run ui';}})();
 </script></body></html>
