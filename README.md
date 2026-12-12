@@ -5,6 +5,8 @@ height-by-height supply accounting, and explore the results in a local dashboard
 
 ## Try the UI
 
+Explore real mainnet history in the [hosted dashboard](https://bitcoin.taparelli.com.br/).
+
 From the repository root with Node.js 24 or later, run:
 
 ```bash

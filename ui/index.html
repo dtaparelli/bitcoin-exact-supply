@@ -8,14 +8,17 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,sans-serif}
 main{max-width:1120px;margin:auto;padding:16px clamp(16px,5vw,64px) 48px}
-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border-bottom:1px solid var(--line);padding-bottom:20px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid var(--line);padding-bottom:20px}
+.brand-group{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .brand{font-weight:650;font-size:16px;letter-spacing:-.4px}
 .brand span{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid currentColor;color:var(--bitcoin-orange);border-radius:50%;margin-right:9px}
 .brand-subtitle{font:12px ui-monospace,monospace;color:var(--muted)}
+.github-link{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:6px;color:var(--muted)}
+.github-link:hover{color:var(--text);background:var(--panel)}
 button,input{font:inherit}
 button{cursor:pointer;color:inherit;background:transparent;border:1px solid var(--line);border-radius:7px;padding:8px 13px}
 button:hover{border-color:var(--lime)}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 p{color:var(--muted);margin:8px 0}
 .height-control{display:flex;align-items:center;gap:8px}
 .height-submit{display:grid;place-items:center;width:39px;height:39px;padding:0}
@@ -90,8 +93,15 @@ details[open] > .child-summary .child-name::before{transform:rotate(90deg)}
 </head>
 <body><main>
 <header>
-  <div class="brand"><span>₿</span>Bitcoin Exact Supply</div>
-  <div class="brand-subtitle">By block, down to the sat.</div>
+  <div class="brand-group">
+    <div class="brand"><span>₿</span>Bitcoin Exact Supply</div>
+    <div class="brand-subtitle">By block, down to the sat.</div>
+  </div>
+  <a class="github-link" target="_blank" href="https://github.com/dtaparelli/bitcoin-exact-supply" aria-label="View the Bitcoin Exact Supply repository on GitHub" title="View repository on GitHub">
+    <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+    </svg>
+  </a>
 </header>
 <section class="history" aria-label="Historical block controls">
   <div class="history-top">
